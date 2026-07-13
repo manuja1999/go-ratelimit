@@ -1,0 +1,29 @@
+run:
+  timeout: 3m
+  tests: true
+
+linters:
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - gofumpt
+    - goimports
+    - revive
+    - misspell
+    - bodyclose
+    - noctx
+    - gosec
+
+issues:
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - gosec
+        - noctx
+    # Lua scripts embedded as strings can trip gosec's weak-rng heuristic; N/A here.
+    - path: redis_store\.go
+      linters:
+        - gosec

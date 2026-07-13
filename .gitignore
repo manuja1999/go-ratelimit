@@ -1,0 +1,10 @@
+/bin/
+/out/
+*.exe
+cover.out
+cover.html
+.env
+.env.*
+.idea/
+.vscode/
+.DS_Store

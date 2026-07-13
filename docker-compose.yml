@@ -1,0 +1,41 @@
+services:
+  gateway:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      UPSTREAM_URL: "http://upstream:5678"
+      REDIS_ADDR: "redis:6379"
+      ALGORITHM: "sliding_window"
+      RATE: "5"
+      PERIOD: "10s"
+      KEY_BY: "ip"
+      FAIL_OPEN: "false"
+    depends_on:
+      redis:
+        condition: service_healthy
+      upstream:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "/gateway", "healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # A trivial upstream that echoes a fixed message on every path, so you can watch
+  # the gateway return 200 until the limit is hit, then 429.
+  upstream:
+    image: hashicorp/http-echo
+    command: ["-text=hello from upstream", "-listen=:5678"]

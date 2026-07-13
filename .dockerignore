@@ -1,0 +1,11 @@
+.git
+.github
+*.md
+docs
+bin
+out
+.env
+.env.*
+*_test.go
+cover.out
+cover.html
